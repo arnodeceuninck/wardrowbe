@@ -1,0 +1,77 @@
+# A throwaway instance for trying the storage location feature. See README.md in this folder.
+name: wardrowbe-demo
+
+x-backend: &backend
+  # The feature adds no Python dependencies, so the published image runs the code of this branch.
+  image: ghcr.io/anyesh/wardrowbe:backend-latest
+  environment: &backend-env
+    DEBUG: "true"
+    DATABASE_URL: postgresql+asyncpg://wardrobe:wardrobe@postgres:5432/wardrobe
+    REDIS_URL: redis://redis:6379/0
+    SECRET_KEY: demo-only-secret-key-not-for-real-use
+    STORAGE_PATH: /data/wardrobe
+    AI_INTERNAL_ENABLED: "false"
+  volumes:
+    - ../backend/app:/app/app:ro
+    - ../backend/migrations:/app/migrations:ro
+    - photos:/data/wardrobe
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: wardrobe
+      POSTGRES_PASSWORD: wardrobe
+      POSTGRES_DB: wardrobe
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP, because the first start runs a temporary server that only listens on a socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "wardrobe"]
+      interval: 2s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+
+  backend:
+    <<: *backend
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8000/api/v1/health"]
+      interval: 3s
+      retries: 40
+
+  seed:
+    <<: *backend
+    command: python /seed.py
+    volumes:
+      - ./seed.py:/seed.py:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  frontend:
+    image: wardrowbe-demo-frontend
+    pull_policy: build
+    build:
+      context: ../frontend
+    environment:
+      BACKEND_URL: http://backend:8000
+      NEXTAUTH_URL: ${DEMO_URL:-http://localhost:3900}
+      NEXTAUTH_SECRET: demo-only-secret-key-not-for-real-use
+      DEV_MODE: "true"
+    ports:
+      - "3900:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  db:
+  photos:
