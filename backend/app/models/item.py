@@ -138,6 +138,9 @@ class ClothingItem(Base):
     # User metadata
     name: Mapped[str | None] = mapped_column(String(100))
     brand: Mapped[str | None] = mapped_column(String(100))
+    # Where the item is kept (a closet, box or room), not to be confused with the user's
+    # location, which is for the weather.
+    storage_location: Mapped[str | None] = mapped_column(String(100))
     purchase_date: Mapped[date | None] = mapped_column(Date)
     purchase_price: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
     notes: Mapped[str | None] = mapped_column(Text)

@@ -162,6 +162,14 @@ class ItemService:
             clauses.append(ClothingItem.colors.overlap(filters.colors))
         if filters.needs_wash is not None:
             clauses.append(ClothingItem.needs_wash == filters.needs_wash)
+        if filters.storage_location:
+            clauses.append(ClothingItem.storage_location == filters.storage_location)
+        if filters.has_storage_location is not None:
+            clauses.append(
+                ClothingItem.storage_location.is_not(None)
+                if filters.has_storage_location
+                else ClothingItem.storage_location.is_(None)
+            )
         if filters.search:
             search_term = f"%{filters.search}%"
             clauses.append(
@@ -170,6 +178,7 @@ class ItemService:
                     ClothingItem.brand.ilike(search_term),
                     ClothingItem.type.ilike(search_term),
                     ClothingItem.notes.ilike(search_term),
+                    ClothingItem.storage_location.ilike(search_term),
                 )
             )
 
@@ -308,6 +317,7 @@ class ItemService:
             upload_key=upload_key,
             name=item_data.name,
             brand=item_data.brand,
+            storage_location=item_data.storage_location,
             notes=item_data.notes,
             purchase_date=item_data.purchase_date,
             purchase_price=item_data.purchase_price,
@@ -879,6 +889,35 @@ class ItemService:
             .order_by(func.count(ClothingItem.id).desc())
         )
         return [{"type": row.type, "count": row.count} for row in result.all()]
+
+    async def get_storage_locations(self, user_id: UUID) -> list[dict]:
+        result = await self.db.execute(
+            select(ClothingItem.storage_location, func.count(ClothingItem.id).label("count"))
+            .where(
+                and_(
+                    ClothingItem.user_id == user_id,
+                    ClothingItem.is_archived.is_(False),
+                    ClothingItem.storage_location.is_not(None),
+                )
+            )
+            .group_by(ClothingItem.storage_location)
+            .order_by(ClothingItem.storage_location)
+        )
+        return [
+            {"storage_location": row.storage_location, "count": row.count} for row in result.all()
+        ]
+
+    async def set_storage_location(
+        self, user_id: UUID, item_ids: list[UUID], storage_location: str | None
+    ) -> set[UUID]:
+        """Move the user's items to one place and return the ids that were found."""
+        result = await self.db.execute(
+            update(ClothingItem)
+            .where(ClothingItem.user_id == user_id, ClothingItem.id.in_(item_ids))
+            .values(storage_location=storage_location)
+            .returning(ClothingItem.id)
+        )
+        return set(result.scalars().all())
 
     async def get_color_distribution(self, user_id: UUID) -> list[dict]:
         result = await self.db.execute(

@@ -45,6 +45,8 @@ from app.schemas.item import (
     BulkRotateRequest,
     BulkRotateResponse,
     BulkSelectionRequest,
+    BulkSetLocationRequest,
+    BulkSetLocationResponse,
     BulkUploadResponse,
     BulkUploadResult,
     ItemCreate,
@@ -59,6 +61,7 @@ from app.schemas.item import (
     RemoveBackgroundQueuedResponse,
     RemoveBackgroundRequest,
     ReorderImagesRequest,
+    StorageLocationCount,
     TaggingProgressResponse,
     WashHistoryResponse,
     failure_reason,
@@ -165,6 +168,8 @@ async def list_items(
     tagging_status: str | None = None,
     favorite: bool | None = None,
     needs_wash: bool | None = None,
+    storage_location: str | None = None,
+    has_storage_location: bool | None = None,
     is_archived: bool = False,
     search: str | None = None,
     sort_by: str | None = None,
@@ -180,6 +185,8 @@ async def list_items(
         tagging_status=tagging_status or None,
         favorite=favorite,
         needs_wash=needs_wash,
+        storage_location=storage_location,
+        has_storage_location=has_storage_location,
         is_archived=is_archived,
         search=search,
         sort_by=sort_by,
@@ -212,6 +219,7 @@ async def create_item(
     subtype: str | None = Form(None),
     name: str | None = Form(None),
     brand: str | None = Form(None),
+    storage_location: str | None = Form(None, max_length=100),
     notes: str | None = Form(None),
     colors: str | None = Form(None),
     primary_color: str | None = Form(None),
@@ -223,6 +231,7 @@ async def create_item(
         subtype=subtype,
         name=name,
         brand=brand,
+        storage_location=storage_location,
         notes=notes,
         colors=colors.split(",") if colors else None,
         primary_color=primary_color,
@@ -1082,6 +1091,34 @@ async def bulk_remove_background_items(
     )
 
 
+@router.post("/bulk/location", response_model=BulkSetLocationResponse)
+async def bulk_set_item_location(
+    request: BulkSetLocationRequest,
+    db: DbSession,
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> BulkSetLocationResponse:
+    item_service = ItemService(db)
+    item_ids, next_cursor, has_more = await _resolve_bulk_item_ids(
+        item_service, current_user.id, request, "location"
+    )
+    updated = await item_service.set_storage_location(
+        current_user.id, item_ids, request.storage_location
+    )
+    errors = [
+        f"Item {item_id} not found or not owned by user"
+        for item_id in dict.fromkeys(item_ids)
+        if item_id not in updated
+    ]
+
+    return BulkSetLocationResponse(
+        updated=len(updated),
+        failed=len(errors),
+        errors=errors,
+        next_cursor=next_cursor,
+        has_more=has_more,
+    )
+
+
 @router.get("/types")
 async def get_item_types(
     db: DbSession,
@@ -1089,6 +1126,15 @@ async def get_item_types(
 ) -> list[dict]:
     item_service = ItemService(db)
     return await item_service.get_item_types(current_user.id)
+
+
+@router.get("/locations", response_model=list[StorageLocationCount])
+async def get_storage_locations(
+    db: DbSession,
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> list[dict]:
+    item_service = ItemService(db)
+    return await item_service.get_storage_locations(current_user.id)
 
 
 @router.get("/colors")

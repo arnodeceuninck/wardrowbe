@@ -36,6 +36,7 @@ export const queryKeys = {
   item: (itemId: string) => [...ITEM, itemId] as const,
   everyItem: ITEM,
   itemTypes: ['item-types'] as const,
+  storageLocations: ['storage-locations'] as const,
   colorDistribution: ['color-distribution'] as const,
   taggingProgress: ['tagging-progress'] as const,
   washHistory: (itemId: string) => ['wash-history', itemId] as const,

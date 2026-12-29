@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { StorageLocationInput } from '@/components/storage-location-input';
 import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -64,6 +65,7 @@ export function AddItemDialog({ open, onOpenChange }: AddItemDialogProps) {
   const tq = useTranslations('wardrobe.uploadQueue');
   const te = useTranslations('errors') as unknown as ErrorTranslator;
   const tDetail = useTranslations('wardrobe.itemDetail');
+  const tLocation = useTranslations('wardrobe.storageLocation');
   const clothingTypes = useClothingTypes();
   const clothingColors = useClothingColors();
   const aiUiEnabled = useAiUiEnabled();
@@ -73,6 +75,7 @@ export function AddItemDialog({ open, onOpenChange }: AddItemDialogProps) {
   const [type, setType] = useState('');
   const [name, setName] = useState('');
   const [brand, setBrand] = useState('');
+  const [storageLocation, setStorageLocation] = useState('');
   const [primaryColor, setPrimaryColor] = useState('');
   const [notes, setNotes] = useState('');
 
@@ -148,6 +151,7 @@ export function AddItemDialog({ open, onOpenChange }: AddItemDialogProps) {
     if (type) formData.append('type', type);
     if (name) formData.append('name', name);
     if (brand) formData.append('brand', brand);
+    if (storageLocation.trim()) formData.append('storage_location', storageLocation.trim());
     if (primaryColor) formData.append('primary_color', primaryColor);
     if (notes) formData.append('notes', notes);
 
@@ -230,6 +234,7 @@ export function AddItemDialog({ open, onOpenChange }: AddItemDialogProps) {
     setType('');
     setName('');
     setBrand('');
+    setStorageLocation('');
     setPrimaryColor('');
     setNotes('');
 
@@ -392,6 +397,15 @@ export function AddItemDialog({ open, onOpenChange }: AddItemDialogProps) {
                       </SelectContent>
                     </Select>
                   </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="storage-location">{tLocation('label')}</Label>
+                  <StorageLocationInput
+                    id="storage-location"
+                    value={storageLocation}
+                    onChange={setStorageLocation}
+                  />
                 </div>
 
                 <div className="space-y-2">

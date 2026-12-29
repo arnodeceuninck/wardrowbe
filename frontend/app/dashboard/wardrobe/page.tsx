@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Plus, Search, Heart, Grid3X3, Loader2, AlertCircle, RefreshCw, Droplets, EyeOff, ArrowUpDown, SlidersHorizontal, X, Download } from 'lucide-react';
+import { Plus, Search, Heart, Grid3X3, Loader2, AlertCircle, RefreshCw, Droplets, EyeOff, ArrowUpDown, SlidersHorizontal, X, Download, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
@@ -24,13 +24,14 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { AddItemDialog } from '@/components/add-item-dialog';
+import { SetLocationDialog } from '@/components/set-location-dialog';
 import { ExportDialog } from '@/components/export-dialog';
 import { AnalysisFailureReason } from '@/components/analysis-failure-reason';
 import { AnalysisQueuePanel } from '@/components/analysis-queue-panel';
 import { useAiUiEnabled } from '@/lib/hooks/use-features';
 import { ItemDetailDialog } from '@/components/item-detail-dialog';
 import { BulkActionToolbar, BulkSelection } from '@/components/bulk-action-toolbar';
-import { useItems, useItem, useItemTypes, useReanalyzeItem, useCancelAnalysis, useBulkDeleteItems, useBulkReanalyzeItems, useBulkCancelAnalysis, useBulkRotateItems, useBulkRemoveBackgroundItems, useRemoveBackground, useTaggingProgress, usePhotoJobRefresh, BulkItemFilters, BulkOperationParams, tagProcessingLabel, formatAnalyzingElapsed, deriveQueueSummary } from '@/lib/hooks/use-items';
+import { useItems, useItem, useItemTypes, useReanalyzeItem, useCancelAnalysis, useBulkDeleteItems, useBulkReanalyzeItems, useBulkCancelAnalysis, useBulkRotateItems, useBulkRemoveBackgroundItems, useBulkSetLocation, useStorageLocations, useRemoveBackground, useTaggingProgress, usePhotoJobRefresh, BulkItemFilters, BulkOperationParams, tagProcessingLabel, formatAnalyzingElapsed, deriveQueueSummary } from '@/lib/hooks/use-items';
 import { useUserTimezone } from '@/lib/hooks/use-user';
 import { usePreferences } from '@/lib/hooks/use-preferences';
 import { colorSwatch, normalizeColor } from '@/lib/colors';
@@ -62,6 +63,11 @@ const SORT_LABEL_KEYS = [
 // The sidebar appears at lg and takes 288px, so an upright tablet has less room for the cards
 // than a phone on its side: fewer columns there keep the item names readable.
 const ITEM_GRID = 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-5 gap-4';
+
+// A location is free text, so the two fixed choices need values it can never collide with.
+const ALL_LOCATIONS = 'all';
+const NO_LOCATION = 'none';
+const AT_LOCATION = 'at:';
 
 function ItemCard({
   item,
@@ -291,6 +297,12 @@ function ItemCard({
             </TooltipProvider>
           )}
         </div>
+        {item.storage_location && (
+          <p className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
+            <MapPin className="h-3 w-3 shrink-0" />
+            <span className="truncate" title={item.storage_location}>{item.storage_location}</span>
+          </p>
+        )}
         {item.last_worn_at ? (
           <p className={`text-xs mt-1 ${getWornAgoColorClass(item.last_worn_at, userTimezone)}`}>
             {formatWornAgo(item.last_worn_at, userTimezone, t)}
@@ -372,6 +384,12 @@ export default function WardrobePage() {
   const [favoriteFilter, setFavoriteFilter] = useState<boolean | undefined>(() =>
     searchParams.get('favorite') === 'true' ? true : undefined
   );
+  const [locationFilter, setLocationFilter] = useState<string>(() => {
+    const at = searchParams.get('location');
+    if (at) return AT_LOCATION + at;
+    return searchParams.get('noLocation') === 'true' ? NO_LOCATION : ALL_LOCATIONS;
+  });
+  const [locationDialogOpen, setLocationDialogOpen] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [page, setPage] = useState(() => {
     const raw = Number(searchParams.get('page'));
@@ -410,6 +428,10 @@ export default function WardrobePage() {
     }
   }, [searchParams]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const storageLocation = locationFilter.startsWith(AT_LOCATION)
+    ? locationFilter.slice(AT_LOCATION.length)
+    : undefined;
+
   // Keep filters/page/sort in the URL so a refresh or shared link preserves them
   useEffect(() => {
     const params = new URLSearchParams(searchParams.toString());
@@ -419,6 +441,8 @@ export default function WardrobePage() {
     if (sortIndex !== 0) params.set('sort', String(sortIndex)); else params.delete('sort');
     if (needsWash) params.set('needsWash', 'true'); else params.delete('needsWash');
     if (favoriteFilter) params.set('favorite', 'true'); else params.delete('favorite');
+    if (storageLocation) params.set('location', storageLocation); else params.delete('location');
+    if (locationFilter === NO_LOCATION) params.set('noLocation', 'true'); else params.delete('noLocation');
     if (page !== 1) params.set('page', String(page)); else params.delete('page');
     if (pageSize !== DEFAULT_PAGE_SIZE) params.set('pageSize', String(pageSize)); else params.delete('pageSize');
 
@@ -426,7 +450,7 @@ export default function WardrobePage() {
     if (next !== searchParams.toString()) {
       router.replace(next ? `/dashboard/wardrobe?${next}` : '/dashboard/wardrobe', { scroll: false });
     }
-  }, [search, typeFilter, sortIndex, needsWash, favoriteFilter, page, pageSize, searchParams, router]);
+  }, [search, typeFilter, sortIndex, needsWash, favoriteFilter, locationFilter, storageLocation, page, pageSize, searchParams, router]);
 
   const sortOption = SORT_OPTIONS[sortIndex];
 
@@ -435,6 +459,8 @@ export default function WardrobePage() {
     type: typeFilter !== 'all' ? typeFilter : undefined,
     needs_wash: needsWash,
     favorite: favoriteFilter,
+    storage_location: storageLocation,
+    has_storage_location: locationFilter === NO_LOCATION ? false : undefined,
     is_archived: false,
   };
   const filters = { ...listFilters, sort_by: sortOption.value, sort_order: sortOption.order };
@@ -443,12 +469,21 @@ export default function WardrobePage() {
     needsWash !== undefined,
     favoriteFilter !== undefined,
     typeFilter !== 'all',
+    locationFilter !== ALL_LOCATIONS,
   ].filter(Boolean).length;
 
   // Fetch items with automatic polling (faster when items are processing)
   const { data, isLoading, error } = useItems(filters, page, pageSize);
   const { data: taggingProgress } = useTaggingProgress();
   const { data: itemTypes } = useItemTypes();
+  const { data: storageLocations } = useStorageLocations();
+  // The filtered place stays listed after its last item moves out, so the select is never blank.
+  const locationOptions = Array.from(
+    new Set([
+      ...(storageLocations ?? []).map((l) => l.storage_location),
+      ...(storageLocation ? [storageLocation] : []),
+    ])
+  );
   const reanalyze = useReanalyzeItem();
   const cancelAnalysis = useCancelAnalysis();
   const bulkDelete = useBulkDeleteItems();
@@ -456,6 +491,7 @@ export default function WardrobePage() {
   const bulkCancelAnalysis = useBulkCancelAnalysis();
   const bulkRotate = useBulkRotateItems();
   const bulkRemoveBackground = useBulkRemoveBackgroundItems();
+  const bulkSetLocation = useBulkSetLocation();
   const removeBackground = useRemoveBackground();
   const aiUiEnabled = useAiUiEnabled();
 
@@ -488,7 +524,7 @@ export default function WardrobePage() {
   // Clear selection when filters change (but not page - allow cross-page selection)
   useEffect(() => {
     setSelection({ mode: 'none', selectedIds: new Set(), excludedIds: new Set() });
-  }, [search, typeFilter, needsWash, favoriteFilter, sortIndex]);
+  }, [search, typeFilter, needsWash, favoriteFilter, locationFilter, sortIndex]);
 
   const handleRetry = (itemId: string) => {
     reanalyze.mutate(itemId, {
@@ -671,6 +707,32 @@ export default function WardrobePage() {
     }
   };
 
+  const handleBulkSetLocation = async (location: string | null) => {
+    try {
+      const result = await bulkSetLocation.mutateAsync({
+        ...getBulkParams(),
+        storage_location: location,
+      });
+      if (result.updated > 0) {
+        toast.success(t('storageLocation.success', { count: result.updated }));
+      }
+      if (result.failed > 0) {
+        toast.error(t('storageLocation.partialFailed', { count: result.failed }));
+      }
+      setLocationDialogOpen(false);
+      handleClearSelection();
+      // The moved items can leave the filtered list, and with them its last pages.
+      if (locationFilter !== ALL_LOCATIONS) setPage(1);
+    } catch {
+      toast.error(t('storageLocation.error'));
+    }
+  };
+
+  const selectedCount =
+    selection.mode === 'all'
+      ? Math.max(0, total - selection.excludedIds.size)
+      : selection.selectedIds.size;
+
   const handlePageChange = (newPage: number) => {
     setPage(newPage);
   };
@@ -839,6 +901,30 @@ export default function WardrobePage() {
             </Select>
 
             <Select
+              value={locationFilter}
+              onValueChange={(value) => {
+                setLocationFilter(value);
+                setPage(1);
+              }}
+            >
+              <SelectTrigger
+                className="w-[160px] h-8 text-xs"
+                aria-label={t('storageLocation.label')}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL_LOCATIONS}>{t('storageLocation.all')}</SelectItem>
+                <SelectItem value={NO_LOCATION}>{t('storageLocation.none')}</SelectItem>
+                {locationOptions.map((location) => (
+                  <SelectItem key={location} value={AT_LOCATION + location}>
+                    {location}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Select
               value={String(pageSize)}
               onValueChange={(value) => {
                 setPageSize(Number(value));
@@ -892,6 +978,7 @@ export default function WardrobePage() {
                   setTypeFilter('all');
                   setNeedsWash(undefined);
                   setFavoriteFilter(undefined);
+                  setLocationFilter(ALL_LOCATIONS);
                   setPage(1);
                 }}
               >
@@ -923,7 +1010,7 @@ export default function WardrobePage() {
           ))}
         </div>
       ) : items.length === 0 ? (
-        search || typeFilter !== 'all' || needsWash !== undefined || favoriteFilter !== undefined ? (
+        search || typeFilter !== 'all' || needsWash !== undefined || favoriteFilter !== undefined || locationFilter !== ALL_LOCATIONS ? (
           <div className="text-center py-8">
             <p className="text-muted-foreground">
               {t('errors.noItemsFound')}
@@ -936,6 +1023,7 @@ export default function WardrobePage() {
                 setTypeFilter('all');
                 setNeedsWash(undefined);
                 setFavoriteFilter(undefined);
+                setLocationFilter(ALL_LOCATIONS);
                 setPage(1);
               }}
             >
@@ -983,6 +1071,7 @@ export default function WardrobePage() {
         onReanalyze={aiUiEnabled ? handleBulkReanalyze : undefined}
         onRotate={handleBulkRotate}
         onRemoveBackground={handleBulkRemoveBackground}
+        onSetLocation={() => setLocationDialogOpen(true)}
         onExport={() => setExportDialogOpen(true)}
         isDeleting={bulkDelete.isPending}
         isReanalyzing={bulkReanalyze.isPending}
@@ -998,11 +1087,14 @@ export default function WardrobePage() {
         viewFilters={listFilters}
         totalCount={total}
         selection={selection.mode === 'none' ? null : getBulkParams()}
-        selectedCount={
-          selection.mode === 'all'
-            ? Math.max(0, total - selection.excludedIds.size)
-            : selection.selectedIds.size
-        }
+        selectedCount={selectedCount}
+      />
+      <SetLocationDialog
+        open={locationDialogOpen}
+        onOpenChange={setLocationDialogOpen}
+        count={selectedCount}
+        pending={bulkSetLocation.isPending}
+        onSubmit={handleBulkSetLocation}
       />
       <AddItemDialog open={addDialogOpen} onOpenChange={setAddDialogOpen} />
       {aiUiEnabled && (

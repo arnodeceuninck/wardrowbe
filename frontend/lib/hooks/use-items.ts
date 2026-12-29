@@ -192,6 +192,7 @@ export function useCreateItem() {
     },
     onSuccess: () => {
       invalidateItemListCaches(queryClient);
+      queryClient.invalidateQueries({ queryKey: queryKeys.storageLocations });
     },
   });
 }
@@ -251,6 +252,7 @@ export function useUpdateItem() {
     },
     onSettled: (_data, _error, variables) => {
       invalidateItemCaches(queryClient, variables.id);
+      queryClient.invalidateQueries({ queryKey: queryKeys.storageLocations });
     },
   });
 }
@@ -386,6 +388,7 @@ export function useArchiveItem() {
     },
     onSuccess: (_, { id }) => {
       invalidateItemCaches(queryClient, id);
+      queryClient.invalidateQueries({ queryKey: queryKeys.storageLocations });
     },
   });
 }
@@ -593,6 +596,18 @@ export function useItemTypes() {
   return useQuery({
     queryKey: queryKeys.itemTypes,
     queryFn: () => api.get<Array<{ type: string; count: number }>>('/items/types'),
+    enabled: status !== 'loading',
+  });
+}
+
+export function useStorageLocations() {
+  const { status } = useSession();
+  useSetTokenIfAvailable();
+
+  return useQuery({
+    queryKey: queryKeys.storageLocations,
+    queryFn: () =>
+      api.get<Array<{ storage_location: string; count: number }>>('/items/locations'),
     enabled: status !== 'loading',
   });
 }
@@ -897,6 +912,31 @@ export function useBulkCancelAnalysis() {
     onSettled: () => {
       invalidateItemListCaches(queryClient);
       queryClient.invalidateQueries({ queryKey: queryKeys.taggingProgress });
+    },
+  });
+}
+
+export interface BulkSetLocationResponse extends BulkBatchResponse {
+  updated: number;
+  failed: number;
+}
+
+export function useBulkSetLocation() {
+  const queryClient = useQueryClient();
+  const { data: session } = useSession();
+
+  return useMutation({
+    mutationFn: async (params: BulkOperationParams & { storage_location: string | null }) => {
+      applySessionToken(session);
+      return drainBulkAction<BulkSetLocationResponse>('/items/bulk/location', params, [
+        'updated',
+        'failed',
+      ]);
+    },
+    onSettled: () => {
+      invalidateItemListCaches(queryClient);
+      queryClient.invalidateQueries({ queryKey: queryKeys.storageLocations });
+      queryClient.invalidateQueries({ queryKey: queryKeys.everyItem });
     },
   });
 }

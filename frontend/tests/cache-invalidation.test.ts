@@ -17,6 +17,7 @@ import {
   useBulkReanalyzeItems,
   useBulkRemoveBackgroundItems,
   useBulkRotateItems,
+  useBulkSetLocation,
   useCancelAnalysis,
   useCreateItem,
   useDeleteItem,
@@ -75,6 +76,7 @@ const ITEM_ONLY = [...ITEM_LIST, ['item', 'i1']]
 const ITEM_DELETED = [
   ...ITEM_LIST,
   ['item-types'],
+  ['storage-locations'],
   ['outfits'],
   ['outfit'],
   ['calendarOutfits'],
@@ -120,15 +122,21 @@ describe('mutation cache invalidation', () => {
   })
 
   it.each([
-    ['useUpdateItem', () => invalidatedKeys(useUpdateItem, { id: 'i1', data: {} }), ITEM_ONLY],
-    ['useCreateItem', () => invalidatedKeys(useCreateItem, new FormData()), ITEM_LIST],
+    ['useUpdateItem', () => invalidatedKeys(useUpdateItem, { id: 'i1', data: {} }), [...ITEM_ONLY, ['storage-locations']]],
+    ['useCreateItem', () => invalidatedKeys(useCreateItem, new FormData()), [...ITEM_LIST, ['storage-locations']]],
     ['useDeleteItem', () => invalidatedKeys(useDeleteItem, 'i1'), ITEM_DELETED],
     [
       'useSplitItem',
       () => invalidatedKeys(useSplitItem, { itemId: 'i1', boxes: [] }),
       [...ITEM_ONLY, ['tagging-progress']],
     ],
-    ['useArchiveItem', () => invalidatedKeys(useArchiveItem, { id: 'i1' }), ITEM_ONLY],
+    ['useArchiveItem', () => invalidatedKeys(useArchiveItem, { id: 'i1' }), [...ITEM_ONLY, ['storage-locations']]],
+    [
+      'useBulkSetLocation',
+      () =>
+        invalidatedKeys(useBulkSetLocation, { item_ids: ['i1'], storage_location: 'Attic' }),
+      [...ITEM_LIST, ['storage-locations'], ['item']],
+    ],
     ['useReanalyzeItem', () => invalidatedKeys(useReanalyzeItem, 'i1'), ITEM_ONLY],
     [
       'useReanalyzeItem (replace)',

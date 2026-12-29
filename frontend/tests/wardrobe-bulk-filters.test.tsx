@@ -9,7 +9,7 @@ import { useItems } from '@/lib/hooks/use-items'
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
   usePathname: () => '/dashboard/wardrobe',
-  useSearchParams: () => new URLSearchParams('needsWash=true&favorite=true&type=shirt&search=blue'),
+  useSearchParams: () => new URLSearchParams('needsWash=true&favorite=true&type=shirt&search=blue&location=Box+1'),
 }))
 vi.mock('@/lib/api', () => ({
   api: { get: vi.fn(), post: vi.fn() },
@@ -45,7 +45,7 @@ describe('wardrobe select-all', () => {
           has_more: true,
         }
       }
-      return path === '/items/types' ? [] : {}
+      return path === '/items/types' || path === '/items/locations' ? [] : {}
     })
     vi.mocked(api.post).mockResolvedValue({ queued: 29, failed: 0, has_more: false })
 
@@ -74,7 +74,7 @@ describe('wardrobe select-all', () => {
     )
     expect(bulkFilters).toEqual(listFilters)
     expect(Object.keys(listFilters).sort()).toEqual(
-      ['favorite', 'is_archived', 'needs_wash', 'search', 'type'].sort()
+      ['favorite', 'is_archived', 'needs_wash', 'search', 'storage_location', 'type'].sort()
     )
   })
 })

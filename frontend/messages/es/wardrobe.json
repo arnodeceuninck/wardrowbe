@@ -381,6 +381,18 @@
     "retry": "Volver a intentar",
     "title": "Dividir la foto"
   },
+  "storageLocation": {
+    "action": "Definir lugar de almacenamiento",
+    "all": "Todos los lugares",
+    "error": "No se pudo actualizar el lugar",
+    "hint": "Déjalo vacío para quitar el lugar.",
+    "label": "Lugar de almacenamiento",
+    "none": "Sin lugar",
+    "partialFailed": "{count, plural, one {No se pudo actualizar # prenda} other {No se pudieron actualizar # prendas}}",
+    "placeholder": "p. ej., armario del dormitorio, caja 3",
+    "success": "{count, plural, one {Lugar actualizado en # prenda} other {Lugar actualizado en # prendas}}",
+    "title": "Definir el lugar de almacenamiento de {count, plural, one {# prenda} other {# prendas}}"
+  },
   "title": "Mi armario",
   "uploadQueue": {
     "remaining": "{count, plural, one {# foto subiendo en segundo plano} other {# fotos subiendo en segundo plano}}",

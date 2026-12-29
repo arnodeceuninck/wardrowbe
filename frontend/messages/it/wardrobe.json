@@ -381,6 +381,18 @@
     "retry": "Riprova",
     "title": "Dividi la foto"
   },
+  "storageLocation": {
+    "action": "Imposta posizione",
+    "all": "Tutte le posizioni",
+    "error": "Impossibile aggiornare la posizione",
+    "hint": "Lascia vuoto per rimuovere la posizione.",
+    "label": "Posizione",
+    "none": "Nessuna posizione",
+    "partialFailed": "{count, plural, one {Impossibile aggiornare # capo} other {Impossibile aggiornare # capi}}",
+    "placeholder": "es. armadio della camera, scatola 3",
+    "success": "{count, plural, one {Posizione aggiornata per # capo} other {Posizione aggiornata per # capi}}",
+    "title": "Imposta la posizione di {count, plural, one {# capo} other {# capi}}"
+  },
   "title": "Il mio guardaroba",
   "uploadQueue": {
     "remaining": "{count, plural, one {# foto in caricamento in background} other {# foto in caricamento in background}}",

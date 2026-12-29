@@ -381,6 +381,18 @@
     "retry": "再試行",
     "title": "写真を分割"
   },
+  "storageLocation": {
+    "action": "保管場所を設定",
+    "all": "すべての場所",
+    "error": "保管場所を更新できませんでした",
+    "hint": "空欄にすると保管場所が削除されます。",
+    "label": "保管場所",
+    "none": "場所なし",
+    "partialFailed": "{count, plural, other {#点のアイテムを更新できませんでした}}",
+    "placeholder": "例：寝室のクローゼット、箱3",
+    "success": "{count, plural, other {#点のアイテムの保管場所を更新しました}}",
+    "title": "{count, plural, other {#点のアイテムの保管場所を設定}}"
+  },
   "title": "マイワードローブ",
   "uploadQueue": {
     "remaining": "{count, plural, one {# 枚の写真をバックグラウンドでアップロード中} other {# 枚の写真をバックグラウンドでアップロード中}}",

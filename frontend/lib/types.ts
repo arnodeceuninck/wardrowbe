@@ -28,6 +28,8 @@ export interface Item {
   subtype?: string | null;
   name?: string;
   brand?: string;
+  // Where the item is kept (a closet, box or room).
+  storage_location?: string | null;
   notes?: string;
   purchase_date?: string;
   purchase_price?: number;
@@ -137,6 +139,8 @@ export interface ItemFilter {
   status?: string;
   favorite?: boolean;
   needs_wash?: boolean;
+  storage_location?: string;
+  has_storage_location?: boolean;
   is_archived?: boolean;
   search?: string;
   sort_by?: string;

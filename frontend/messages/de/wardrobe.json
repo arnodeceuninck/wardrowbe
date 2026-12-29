@@ -381,6 +381,18 @@
     "retry": "Erneut versuchen",
     "title": "Foto aufteilen"
   },
+  "storageLocation": {
+    "action": "Aufbewahrungsort festlegen",
+    "all": "Alle Orte",
+    "error": "Der Ort konnte nicht aktualisiert werden",
+    "hint": "Leer lassen, um den Ort zu entfernen.",
+    "label": "Aufbewahrungsort",
+    "none": "Kein Ort",
+    "partialFailed": "{count, plural, one {# Teil konnte nicht aktualisiert werden} other {# Teile konnten nicht aktualisiert werden}}",
+    "placeholder": "z. B. Schlafzimmerschrank, Kiste 3",
+    "success": "{count, plural, one {Ort für # Teil aktualisiert} other {Ort für # Teile aktualisiert}}",
+    "title": "Aufbewahrungsort für {count, plural, one {# Teil} other {# Teile}} festlegen"
+  },
   "title": "Mein Kleiderschrank",
   "uploadQueue": {
     "remaining": "{count, plural, one {# Foto wird im Hintergrund hochgeladen} other {# Fotos werden im Hintergrund hochgeladen}}",

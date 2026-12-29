@@ -18,6 +18,7 @@ vi.mock('@/lib/hooks/use-items', async (importOriginal) => {
     useItems: () => ({ ...query, data: { items: listed.items, total: listed.items.length } }),
     useItem: () => query,
     useItemTypes: () => query,
+    useStorageLocations: () => query,
     useTaggingProgress: () => query,
     usePhotoJobRefresh: () => undefined,
     useReanalyzeItem: () => mutation,
@@ -27,6 +28,7 @@ vi.mock('@/lib/hooks/use-items', async (importOriginal) => {
     useBulkCancelAnalysis: () => mutation,
     useBulkRotateItems: () => mutation,
     useBulkRemoveBackgroundItems: () => mutation,
+    useBulkSetLocation: () => mutation,
     useRemoveBackground: () => mutation,
   }
 })

@@ -381,6 +381,18 @@
     "retry": "Try again",
     "title": "Split photo"
   },
+  "storageLocation": {
+    "action": "Set storage location",
+    "all": "All locations",
+    "error": "Failed to update the location",
+    "hint": "Leave empty to remove the location.",
+    "label": "Storage location",
+    "none": "No location",
+    "partialFailed": "{count, plural, one {Failed to update # item} other {Failed to update # items}}",
+    "placeholder": "e.g., Bedroom closet, Box 3",
+    "success": "{count, plural, one {Location updated for # item} other {Location updated for # items}}",
+    "title": "Set the storage location of {count, plural, one {# item} other {# items}}"
+  },
   "title": "My Wardrobe",
   "uploadQueue": {
     "remaining": "{count, plural, one {# photo uploading in the background} other {# photos uploading in the background}}",

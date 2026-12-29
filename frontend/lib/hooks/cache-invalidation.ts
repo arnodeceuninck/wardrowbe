@@ -18,6 +18,7 @@ export function invalidateItemCaches(queryClient: QueryClient, itemId: string) {
 export function invalidateDeletedItemCaches(queryClient: QueryClient) {
   invalidateItemListCaches(queryClient);
   queryClient.invalidateQueries({ queryKey: queryKeys.itemTypes });
+  queryClient.invalidateQueries({ queryKey: queryKeys.storageLocations });
   queryClient.invalidateQueries({ queryKey: queryKeys.outfits.all });
   queryClient.invalidateQueries({ queryKey: queryKeys.everyOutfit });
   queryClient.invalidateQueries({ queryKey: queryKeys.calendarOutfits.all });

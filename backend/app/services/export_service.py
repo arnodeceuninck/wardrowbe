@@ -236,6 +236,7 @@ def _item_json(item: ClothingItem) -> dict[str, Any]:
         "type": item.type,
         "subtype": item.subtype,
         "brand": item.brand,
+        "storage_location": item.storage_location,
         "primary_color": item.primary_color,
         "colors": list(item.colors or []),
         "pattern": item.pattern,

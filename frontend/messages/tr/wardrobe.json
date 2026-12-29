@@ -381,6 +381,18 @@
     "retry": "Tekrar dene",
     "title": "Fotoğrafı böl"
   },
+  "storageLocation": {
+    "action": "Saklama yerini ayarla",
+    "all": "Tüm yerler",
+    "error": "Yer güncellenemedi",
+    "hint": "Yeri kaldırmak için boş bırakın.",
+    "label": "Saklama yeri",
+    "none": "Yer belirtilmemiş",
+    "partialFailed": "{count, plural, one {# parça güncellenemedi} other {# parça güncellenemedi}}",
+    "placeholder": "örn. yatak odası dolabı, kutu 3",
+    "success": "{count, plural, one {# parçanın yeri güncellendi} other {# parçanın yeri güncellendi}}",
+    "title": "{count, plural, one {# parçanın saklama yerini ayarla} other {# parçanın saklama yerini ayarla}}"
+  },
   "title": "Gardırobum",
   "uploadQueue": {
     "remaining": "{count, plural, one {Arka planda # fotoğraf yükleniyor} other {Arka planda # fotoğraf yükleniyor}}",

@@ -381,6 +381,18 @@
     "retry": "Réessayer",
     "title": "Diviser la photo"
   },
+  "storageLocation": {
+    "action": "Définir le lieu de rangement",
+    "all": "Tous les lieux",
+    "error": "Échec de la mise à jour du lieu",
+    "hint": "Laissez vide pour supprimer le lieu.",
+    "label": "Lieu de rangement",
+    "none": "Aucun lieu",
+    "partialFailed": "{count, plural, one {Échec de la mise à jour de # article} other {Échec de la mise à jour de # articles}}",
+    "placeholder": "ex. : armoire de la chambre, boîte 3",
+    "success": "{count, plural, one {Lieu mis à jour pour # article} other {Lieu mis à jour pour # articles}}",
+    "title": "Définir le lieu de rangement de {count, plural, one {# article} other {# articles}}"
+  },
   "title": "Ma Garde-robe",
   "uploadQueue": {
     "remaining": "{count, plural, one {# photo en cours d’import en arrière-plan} other {# photos en cours d’import en arrière-plan}}",

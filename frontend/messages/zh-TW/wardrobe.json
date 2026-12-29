@@ -381,6 +381,18 @@
     "retry": "重試",
     "title": "拆分照片"
   },
+  "storageLocation": {
+    "action": "設定存放位置",
+    "all": "所有位置",
+    "error": "更新位置失敗",
+    "hint": "留空即可移除位置。",
+    "label": "存放位置",
+    "none": "未設定位置",
+    "partialFailed": "{count, plural, other {# 件單品更新失敗}}",
+    "placeholder": "例如：臥室衣櫃、3 號箱",
+    "success": "{count, plural, other {已更新 # 件單品的位置}}",
+    "title": "{count, plural, other {設定 # 件單品的存放位置}}"
+  },
   "title": "我的衣櫥",
   "uploadQueue": {
     "remaining": "{count, plural, one {# 張照片正在背景上傳} other {# 張照片正在背景上傳}}",

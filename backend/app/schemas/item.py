@@ -1,9 +1,9 @@
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Any, Literal, NamedTuple
+from typing import Annotated, Any, Literal, NamedTuple
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validator
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, computed_field, model_validator
 
 from app.models.item import ItemStatus, ProcessingKind, TaggingStatus
 from app.schemas.color import ColorList, ColorName
@@ -11,6 +11,18 @@ from app.schemas.outfit import Occasion
 from app.utils.errors import ErrorParams
 from app.utils.garment_vocabulary import DEFAULT_WASH_INTERVALS
 from app.utils.signed_urls import sign_image_url, sign_optional
+
+
+def _clean_storage_location(value: Any) -> Any:
+    """Collapse whitespace, so "Box 1 " and "Box 1" are one place, and treat blank as unset."""
+    if isinstance(value, str):
+        return " ".join(value.split()) or None
+    return value
+
+
+StorageLocation = Annotated[
+    Annotated[str, Field(max_length=100)] | None, BeforeValidator(_clean_storage_location)
+]
 
 
 class ItemTags(BaseModel):
@@ -40,6 +52,7 @@ class ItemBase(BaseModel):
     subtype: str | None = Field(None, max_length=50)
     name: str | None = Field(None, max_length=100)
     brand: str | None = Field(None, max_length=100)
+    storage_location: StorageLocation = None
     notes: str | None = None
     purchase_date: date | None = None
     purchase_price: Decimal | None = Field(None, ge=0)
@@ -57,6 +70,7 @@ class ItemUpdate(BaseModel):
     subtype: str | None = Field(None, max_length=50)
     name: str | None = Field(None, max_length=100)
     brand: str | None = Field(None, max_length=100)
+    storage_location: StorageLocation = None
     notes: str | None = None
     purchase_date: date | None = None
     purchase_price: Decimal | None = Field(None, ge=0)
@@ -246,6 +260,8 @@ class ItemFilterFields(BaseModel):
     tagging_status: TaggingStatus | None = None
     favorite: bool | None = None
     needs_wash: bool | None = None
+    storage_location: StorageLocation = None
+    has_storage_location: bool | None = None
     is_archived: bool = False
     search: str | None = None
 
@@ -408,6 +424,22 @@ class BulkRemoveBackgroundResponse(BulkBatchResponse):
     skipped: int = 0
     already_done: int = 0
     errors: list[str] = Field(default_factory=list)
+
+
+class BulkSetLocationRequest(BulkSelectionRequest):
+    # Required, so leaving it out is an error rather than a silent clear. Null clears it.
+    storage_location: StorageLocation
+
+
+class BulkSetLocationResponse(BulkBatchResponse):
+    updated: int
+    failed: int
+    errors: list[str] = Field(default_factory=list)
+
+
+class StorageLocationCount(BaseModel):
+    storage_location: str
+    count: int
 
 
 class ItemImageResponse(BaseModel):

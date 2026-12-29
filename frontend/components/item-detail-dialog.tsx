@@ -32,6 +32,7 @@ import {
   ImageIcon,
   EyeOff,
   CalendarClock,
+  MapPin,
 } from 'lucide-react';
 import {
   Dialog,
@@ -67,6 +68,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { SplitPhotoDialog } from '@/components/split-photo-dialog';
+import { StorageLocationInput } from '@/components/storage-location-input';
 import { ApiError } from '@/lib/api';
 import { useDescribeError } from '@/lib/errors';
 import { usePreferences, useSetItemExcluded } from '@/lib/hooks/use-preferences';
@@ -120,6 +122,7 @@ interface EditForm {
   type: string;
   subtype: string;
   brand: string;
+  storage_location: string;
   primary_color: string;
   notes: string;
   favorite: boolean;
@@ -139,6 +142,7 @@ function editFormFromItem(item: Item): EditForm {
     // supported type doesn't lose what the model actually saw.
     subtype: item.subtype || (item.type === 'unknown' && item.ai_unrecognized_type) || '',
     brand: item.brand || '',
+    storage_location: item.storage_location || '',
     primary_color: primaryColorOfItem(item) || '',
     notes: item.notes || '',
     favorite: item.favorite,
@@ -180,6 +184,7 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
     type: '',
     subtype: '',
     brand: '',
+    storage_location: '',
     primary_color: '',
     notes: '',
     favorite: false,
@@ -266,6 +271,8 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
     // null (not undefined) so clearing the field actually clears it server-side.
     if (subtype !== before.subtype) data.subtype = subtype || null;
     if (editForm.brand !== before.brand) data.brand = editForm.brand || undefined;
+    const storageLocation = editForm.storage_location.trim();
+    if (storageLocation !== before.storage_location) data.storage_location = storageLocation || null;
     if (editForm.primary_color !== before.primary_color) {
       data.primary_color = editForm.primary_color || undefined;
     }
@@ -861,6 +868,14 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
                     />
                   </div>
                   <div className="space-y-2">
+                    <Label htmlFor="item-storage-location">{tw('storageLocation.label')}</Label>
+                    <StorageLocationInput
+                      id="item-storage-location"
+                      value={editForm.storage_location}
+                      onChange={(v) => setEditForm({ ...editForm, storage_location: v })}
+                    />
+                  </div>
+                  <div className="space-y-2">
                     <Label>{t('primaryColor')}</Label>
                     <div className="flex gap-2">
                       <Select
@@ -959,6 +974,12 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
                       <div className="flex items-center gap-2 text-sm">
                         <Tag className="h-4 w-4 text-muted-foreground" />
                         <span>{item.brand}</span>
+                      </div>
+                    )}
+                    {item.storage_location && (
+                      <div className="flex items-center gap-2 text-sm">
+                        <MapPin className="h-4 w-4 text-muted-foreground shrink-0" />
+                        <span className="min-w-0 break-words">{item.storage_location}</span>
                       </div>
                     )}
                     {colorInfo && (

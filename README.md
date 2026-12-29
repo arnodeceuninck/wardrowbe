@@ -49,6 +49,7 @@ Self-hosted wardrobe management with AI-powered outfit recommendations. Take pho
 - **Smart recommendations** - Outfits matched to weather, occasion, and your preferences
 - **Scheduled notifications** - Daily outfit suggestions via ntfy/Mattermost/email
 - **Family support** - Manage wardrobes for household members
+- **Storage locations** - Note which closet, box or room each item is in, filter by it, and move many items at once
 - **Wear tracking** - History, ratings, and outfit feedback
 - **Analytics** - See what you wear, what you don't, color distribution
 - **Fully self-hosted** - Your data stays on your hardware
